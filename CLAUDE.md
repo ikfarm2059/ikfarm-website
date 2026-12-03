@@ -1,71 +1,45 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+この保管庫は、株式会社アイケーファーム(愛知県西尾市の農業法人)の会社サイト https://ik-farm.jp です。Create React App で作ってあり、画面の文章はすべて日本語です。
 
-## Project Overview
+このファイルに書くのはサイトの作業のことだけです。会社全体の決まりごと(返事は日本語、削除は本人に頼む、共有PCの注意など)は、Claude Code の覚え書き(MEMORY.md)にあります。
 
-This is a React company website for 株式会社アイケーファーム (IK-FARM Inc.), a Japanese agricultural company based in Aichi Prefecture. The site is built with Create React App and deployed to GitHub Pages.
+## 公開のしかた(いちばん大事)
 
-## Development Commands
+- 本番は **Cloudflare Pages**(プロジェクト名 ikfarm-website)。**`master` へ push すると自動でビルドされ、公開される**。公開のために打つコマンドは無い
+- push の前に、必ず社長に確認する
+- **`npm run deploy` と gh-pages コマンドは使わない**(2026-09-26 に package.json から削除済み)。`gh-pages` ブランチは、旧URL(ikfarm2059.github.io/ikfarm-website)から ik-farm.jp へ転送するページ専用。上書きすると転送が壊れる
+- Cloudflare Pages は1ファイル25MBまで。超えると公開が止まる(動画は圧縮してから入れる)
 
-### Start Development Server
-```bash
-npm start
-```
-Runs the app in development mode on http://localhost:3000
+## コマンド
 
-### Build for Production
-```bash
-npm run build
-```
-Creates optimized production build in the `build` folder
+| すること | コマンド |
+|---|---|
+| 手元で動かす(http://localhost:3000) | `npm start` |
+| 公開用にビルドする(`build` フォルダ) | `npm run build` |
+| テスト | `npm test` |
 
-### Run Tests
-```bash
-npm test
-```
-Launches the test runner in interactive watch mode
+## 作り
 
-### Deploy
-本番 https://ik-farm.jp は **Cloudflare Pages** が配信しており、`master` へ push すると自動でビルド・公開される。デプロイのために実行するコマンドは無い。
+| 場所 | 中身 |
+|---|---|
+| `src/index.js` | 入口。ページの割り当て(`/` = トップ、`/sales` = 販売ページ) |
+| `src/Layout.js` | 全ページ共通の枠(ヘッダーのメニュー・フッター) |
+| `src/components/HomePage.js` | トップページ。各セクションをこの順に並べる: 会社紹介 → 社長あいさつ → 商品 → 日々の仕事 → 採用 → お問い合わせ → 会社情報 |
+| `src/components/` | セクションごとの部品(`AboutUs`・`PresidentMessage`・`Products`・`WorkDaily`・`CompanyMessage`・`Contact`・`CompanyInfo`・`Sales` など) |
+| `src/data/` | 画面に出す文章とデータ(`siteContent.js`・`productData.js`・`workDailyData.js`)。**文章を直すときはまずここ** |
+| `src/assets/` | 写真・動画・ロゴ |
+| `public/` | そのまま配るファイル(アイコン・`privacy.html`・`terms.html`・`_redirects`) |
+| `public/ig/` | Instagram・Threads の予約投稿に使う動画と画像の置き場(`https://ik-farm.jp/ig/…` で配る)。ファイル名は半角英数 |
 
-**`npm run deploy` は 2026-09-26 に package.json から削除済み。gh-pages コマンドを直接叩くこともしないこと。** `gh-pages` ブランチは ik-farm.jp へ転送するリダイレクトページ専用になっている(2026-09-26 に保管庫を ikfarm-website へ改名したので、転送元は ikfarm2059.github.io/ikfarm-website。旧 /my-website の転送は終了)。`npm run deploy` はこれをサイト本体のビルドで上書きし、リダイレクトを壊す。
+`src/components/Home.js` は古いトップページで、今は使っていません。
 
-## Architecture
+## 気をつけること
 
-### Project Structure
-- `src/App.js` - Main application component with header navigation and footer
-- `src/components/Home.js` - Main page component that orchestrates all sections
-- `src/components/` - Individual section components (Contact, Products, WorkDaily, etc.)
-- `src/assets/` - Static assets including images and videos
-- `public/` - Static files served directly (icons, manifest, etc.)
+- **リンクのハッシュが2つになる**: `createHashRouter` を使っているので、セクションへのリンクは `/#/#company-message` の形になる。ブラウザは最初の `#` しか見ないため、外から直接開かれたときのスクロールは `src/Layout.js` の `useTargetSectionScroll` が受け持つ
+- `package.json` の `homepage` は `"."`(相対パス)のままにする
+- サイトの主な目的は**採用(新しい人の募集)**。文章や見た目を変えるときはこの軸で考える
 
-### Component Organization
-The application follows a component-based architecture:
-- **App.js** - Top-level component with navigation header and footer
-- **Home.js** - Main page container that renders all sections in order
-- **Section Components** - Individual components for each page section:
-  - `PresidentMessage.js` - Company president message
-  - `Products.js` - Product showcase
-  - `WorkDaily.js` - Daily work activities
-  - `CompanyMessage.js` - Company messaging
-  - `Contact.js` - Contact information
-  - `InstagramLink.js` - Instagram integration component
+## 主な部品
 
-### Content Language
-The website content is primarily in Japanese, serving a Japanese agricultural company. All text content, navigation, and user-facing elements are in Japanese.
-
-### Deployment
-- 本番URL: `https://ik-farm.jp`(Cloudflare Pages、プロジェクト名 ikfarm-website。2026-09-26に my-website から改名)。`master` への push で自動ビルド・公開
-- `package.json` の `homepage` は `"."`(相対パス)
-- `gh-pages` ブランチは旧URLからのリダイレクト専用。上の「Deploy」の注意を参照
-
-### ルーティングの注意(HashRouter)
-`createHashRouter` を使っているため、セクションへのリンクは `/#/#company-message` のように **ハッシュが2つ**になる。ブラウザは最初の `#` しか解釈しないので、外部から直接開かれた場合のスクロールは `src/Layout.js` の `useInitialAnchorScroll` が担当している。
-
-## Key Dependencies
-- React 19.1.0 - Main framework
-- React Router DOM 7.6.3 - Client-side routing
-- React Icons 5.5.0 - Icon components
-- Testing Library - Testing utilities
-- gh-pages - GitHub Pages deployment
+React 18 / React Router 6(`react-router-dom`・`react-router-hash-link`) / React Icons 5 / Testing Library
